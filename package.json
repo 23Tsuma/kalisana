@@ -84,7 +84,8 @@
   "pnpm": {
     "overrides": {
       "vite": "6.3.5"
-    }
+    },
+    "onlyBuiltDependencies": ["@tailwindcss/oxide", "esbuild"]
   },
   "typescript": {
     "ignoreDeprecations": "6.0"
