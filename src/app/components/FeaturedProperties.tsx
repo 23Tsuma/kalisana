@@ -200,21 +200,6 @@ export function FeaturedProperties({ guestCount, propertyType }: FeaturedPropert
 
   const filteredAndSorted = useMemo(() => {
     const filtered = PROPERTIES.filter((p) => {
-      // 1) For the Handpicked section search bar dropdown requirements:
-      //    - Always start from Villas & Cottages (or all stays if selected)
-      //    - Apply Guests only (after type), ignoring preference/checkin/checkout.
-
-      // 0) Remove preference/checkin/checkout influence: no logic here.
-
-      // Hero dropdown mapping:
-      // - Stay Type dropdown: All / Villas / Cottages
-      // - Villas should include: Bahari Dhow + Flamboyant
-      // - Resorts should include: Coral
-      // - Apartments should include: Enzi + Apple Mango + Diani Pearl + Mum's Backpackers
-      // - Cottages: Coral + (any additional cottage stays from PROPERTIES)
-      //
-      // We implement this via p.type matching.
-
       const enzi = isEnzi(p.name);
       const appleMango = isAppleMango(p.name);
       const dianiPearl = isDianiPearl(p.name);
@@ -222,41 +207,40 @@ export function FeaturedProperties({ guestCount, propertyType }: FeaturedPropert
       const bahari = isBahari(p.name);
       const flamboyant = isFlamboyant(p.name);
 
+      // Treat Coral as BOTH cottage + resort in your dataset
       const coral = p.name.toLowerCase().includes("coral") || p.type.toLowerCase().includes("cottage");
 
       const isVillas = bahari || flamboyant;
       const isCottages = coral;
-      const isApartments = enzi || appleMango || dianiPearl || mums || p.type.toLowerCase().includes("suite") || p.type.toLowerCase().includes("apartment");
+      const isResorts = coral;
+      const isApartments = enzi || appleMango || dianiPearl || mums;
 
-
-      // Stay type requirement (1): before search, show all villas/cottages (and relevant stays).
-      // After search, apply guests filter (done below).
-      if (propertyType === "villa") {
-        if (!isVillas) return false;
-      } else if (propertyType === "cottage") {
-        if (!isCottages) return false;
+      // Before hero search: show ALL stays (no type restriction)
+      if (!searchSubmitted) {
+        // keep going
       } else {
-        // "all" should show every relevant villa/cottage stay plus apartments/resort.
-        // (Matches the updated hero expectation to include Enzi/Diani Pearl/Apple Mango/Mum's etc.)
-        if (!(isVillas || isCottages || isApartments)) return false;
+        // After hero search: apply hero type restriction
+        if (propertyType === "villa") {
+          if (!isVillas) return false;
+        } else if (propertyType === "cottage") {
+          if (!isCottages) return false;
+        } else if (propertyType === "resort") {
+          if (!isResorts) return false;
+        } else if (propertyType === "apartment") {
+          if (!isApartments) return false;
+        } else {
+          // all
+          if (!(isVillas || isCottages || isResorts || isApartments)) return false;
+        }
       }
 
-      // Guests dropdown requirement (2): apply guest filtering AFTER search submit.
+      // Guests dropdown requirement: apply guest filtering AFTER search submit.
       if (searchSubmitted && typeof guestCount === "number" && p.guests < guestCount) {
         return false;
       }
 
-
-
-
-
-      // Preference/checkin/checkout requirement (3): intentionally ignored.
-
+      // Existing category pills are independent of hero filtering.
       if (activeFilter === "All") return true;
-
-      // Keep existing category pills; they are separate from hero filtering.
-
-
       if (activeFilter === "Beachfront") return p.tags.some(t => t.toLowerCase().includes("beach") || t.toLowerCase().includes("ocean"));
       if (activeFilter === "Budget") return p.price < 5000;
       if (activeFilter === "Luxury") return p.price > 20000;
@@ -266,13 +250,20 @@ export function FeaturedProperties({ guestCount, propertyType }: FeaturedPropert
     });
 
     return filtered.sort((a, b) => {
+      // Before search: keep natural order (no forced villas/cottages priority).
+      // After search: type/category already filtered above.
+      if (!searchSubmitted) {
+        return 0;
+      }
+
       if (sortBy === "Top Rated") return b.rating - a.rating;
       if (sortBy === "Price: Low to High") return a.price - b.price;
       if (sortBy === "Price: High to Low") return b.price - a.price;
       if (sortBy === "Most Reviews") return b.reviews - a.reviews;
       return 0;
     });
-  }, [activeFilter, sortBy]);
+  }, [activeFilter, sortBy, searchSubmitted]);
+
 
   const visibleProperties = filteredAndSorted.slice(0, visibleCount);
   const hasMore = visibleCount < filteredAndSorted.length;

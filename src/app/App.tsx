@@ -32,7 +32,7 @@ import v4 from "../imports/app/v4.jpg";
 
 /* ---------------- CAROUSEL PROPERTY IMAGES ---------------- */
 import carouselImg1 from "../imports/diani pearl/Exterior+elevated+2.webp";
-import carouselImg2 from "../imports/bahari dhow/frontview.JPG";
+import carouselImg2 from "../imports/bahari dhow/frontview.jpg";
 import carouselImg3 from "../imports/Enzi/swim2.jpg";
 import carouselImg4 from "../imports/Apple Mango/aerial.jpg";
 import carouselImg5 from "../imports/images/mums-2.jpg";
@@ -48,7 +48,6 @@ const CAROUSEL_CARDS = [
   { name: "Coral Beach Resort", type: "Coastal Cottage", img: carouselImg6, price: "KES 8,900", id: 5 },
   { name: "Flamboyant Villa", type: "Garden Retreat", img: carouselImg7, price: "KES 22,000", id: 6 },
 ];
-
 
 const villaImages = [v1, v2, v3, v4];
 
@@ -74,15 +73,19 @@ function AppShell({ children }: { children: React.ReactNode }) {
 function HomePage() {
   const navigate = useNavigate();
   const [currentBg, setCurrentBg] = useState(0);
+  
+  // Interactive UI selection state
   const [propertyType, setPropertyType] = useState("all");
   const [guestCount, setGuestCount] = useState(2);
+  
+  // Confirmed filter criteria used exclusively by the listings block
+  const [searchFilters, setSearchFilters] = useState({ type: "all", guests: 2 });
+  
   const [showTypeDropdown, setShowTypeDropdown] = useState(false);
   const [showGuestDropdown, setShowGuestDropdown] = useState(false);
 
-
   const typeDropdownRef = useRef<HTMLDivElement>(null);
   const guestDropdownRef = useRef<HTMLDivElement>(null);
-
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -101,23 +104,24 @@ function HomePage() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-
   const handleSearch = () => {
-    // Trigger Handpicked filtering AFTER the user submits the hero search.
+    // Lock-in selected filters to update properties component on button click
+    setSearchFilters({ type: propertyType, guests: guestCount });
+    
     window.dispatchEvent(new Event("heroSearchSubmitted"));
-
     const section = document.getElementById("handpicked-stays");
     if (section) {
       section.scrollIntoView({ behavior: "smooth" });
     }
   };
 
-
-  const typeLabels: Record<string, string> = { all: "All Stays", villa: "Villas", cottage: "Cottages" };
-
-
-
-
+  const typeLabels: Record<string, string> = { 
+    all: "All Stays", 
+    villa: "Villas", 
+    cottage: "Cottages",
+    resort: "Resorts",
+    apartment: "Apartments"
+  };
 
   return (
     <AppShell>
@@ -154,13 +158,13 @@ function HomePage() {
         <div className="relative z-10 max-w-5xl px-4 text-center select-none mx-auto pt-24 pb-8">
           <div className="inline-flex items-center gap-2 mb-7 bg-white/8 border border-white/15 backdrop-blur-md px-5 py-2 rounded-full mx-auto">
             <span className="w-1.5 h-1.5 bg-[#e5c158] rounded-full animate-pulse" />
-            <span className="text-[10px] tracking-[0.35em] uppercase text-stone-300 font-medium">
+            <span className="text-[9px] tracking-[0.35em] uppercase text-stone-300 font-medium">
               Diani Beach, Kenya · Premier Stays
             </span>
           </div>
 
           <h1
-            className="text-4xl md:text-6xl lg:text-7xl font-light tracking-wide text-white mb-6 leading-[1.1]"
+            className="text-2xl md:text-4xl lg:text-5xl font-light tracking-wide text-white mb-6 leading-[1.1]"
             style={{ fontFamily: "'Playfair Display', serif" }}
           >
             <span>Your Perfect</span>{" "}
@@ -174,20 +178,19 @@ function HomePage() {
           </h1>
 
           <p className="text-base md:text-lg text-stone-300/90 font-light tracking-wide max-w-2xl mx-auto mb-10 leading-relaxed">
-            Handpicked villas, cottages & boutique stays on one of Kenya's most beautiful beaches.
-            From barefoot-luxury to budget-smart — we have your dream stay.
+            Handpicked villas, cottages & Apartment stays on one of Kenya's most beautiful beaches.
+            
           </p>
 
           {/* ===== REALISTIC SEARCH BAR ===== */}
-          <div className="relative z-20 mx-auto bg-[#0d1a28]/90 border border-white/12 p-2.5 rounded-2xl shadow-2xl backdrop-blur-xl max-w-5xl w-full">
+          <div className="relative z-30 mx-auto bg-[#0d1a28]/90 border border-white/12 p-1.5 rounded-2xl shadow-2xl backdrop-blur-xl max-w-3xl w-full">
             <div className="flex flex-wrap lg:flex-nowrap gap-1 items-stretch">
 
-              {/* Property Type */}
+              {/* Property Type Dropdown */}
               <div ref={typeDropdownRef} className="relative flex-1 min-w-[130px]">
                 <div
                   onClick={() => { setShowTypeDropdown(!showTypeDropdown); setShowGuestDropdown(false); }}
-
-                  className="flex items-center gap-2.5 px-4 py-3.5 cursor-pointer hover:bg-white/6 rounded-xl transition h-full"
+                  className="flex items-center gap-2.5 px-4 py-2 cursor-pointer hover:bg-white/6 rounded-xl transition h-full"
                 >
                   <Home size={16} className="text-[#e5c158] shrink-0" />
                   <div className="flex flex-col text-left min-w-0">
@@ -197,7 +200,7 @@ function HomePage() {
                   <ChevronDown size={12} className={`text-stone-500 ml-auto shrink-0 transition-transform ${showTypeDropdown ? "rotate-180" : ""}`} />
                 </div>
                 {showTypeDropdown && (
-                  <div className="absolute top-[110%] left-0 w-44 bg-[#111e2e] border border-white/10 rounded-xl p-1 shadow-2xl z-50 flex flex-col">
+                  <div className="absolute top-[102%] left-0 w-44 bg-[#111e2e] border border-white/10 rounded-xl p-1 shadow-2xl z-[9999] flex flex-col">
                     {Object.entries(typeLabels).map(([key, label]) => (
                       <button key={key} onClick={() => { setPropertyType(key); setShowTypeDropdown(false); }}
                         className={`text-left px-4 py-2.5 text-xs hover:bg-white/8 rounded-lg transition ${propertyType === key ? "text-[#e5c158] font-semibold" : "text-stone-300"}`}>
@@ -210,16 +213,11 @@ function HomePage() {
 
               <div className="hidden lg:block w-px bg-white/8 my-2" />
 
-
-
-
-
-              {/* Guests */}
+              {/* Guests Selector */}
               <div ref={guestDropdownRef} className="relative flex-1 min-w-[110px]">
                 <div
                   onClick={() => { setShowGuestDropdown(!showGuestDropdown); setShowTypeDropdown(false); }}
-
-                  className="flex items-center gap-2.5 px-4 py-3.5 cursor-pointer hover:bg-white/6 rounded-xl transition h-full"
+                  className="flex items-center gap-2.5 px-4 py-2 cursor-pointer hover:bg-white/6 rounded-xl transition h-full"
                 >
                   <Users size={16} className="text-[#e5c158] shrink-0" />
                   <div className="flex flex-col text-left min-w-0">
@@ -229,17 +227,17 @@ function HomePage() {
                   <ChevronDown size={12} className={`text-stone-500 ml-auto shrink-0 transition-transform ${showGuestDropdown ? "rotate-180" : ""}`} />
                 </div>
                 {showGuestDropdown && (
-                  <div className="absolute top-[110%] right-0 w-52 bg-[#111e2e] border border-white/10 rounded-xl p-4 shadow-2xl z-50">
-                    <p className="text-[10px] text-stone-500 uppercase tracking-widest font-bold mb-3">Number of Guests</p>
-                    <div className="flex items-center justify-between gap-4">
+                  <div className="absolute top-[102%] right-0 w-48 bg-[#111e2e] border border-white/10 rounded-xl p-3 shadow-2xl z-[9999]">
+                    <p className="text-[9px] text-stone-500 uppercase tracking-widest font-bold mb-2">Number of Guests</p>
+                    <div className="flex items-center justify-between gap-3">
                       <button disabled={guestCount <= 1} onClick={() => setGuestCount(p => p - 1)}
-                        className="w-8 h-8 bg-white/5 border border-white/10 hover:bg-white/10 text-white rounded-lg flex items-center justify-center transition disabled:opacity-30">
-                        <Minus size={13} />
+                        className="w-7 h-7 bg-white/5 border border-white/10 hover:bg-white/10 text-white rounded-lg flex items-center justify-center transition disabled:opacity-30">
+                        <Minus size={12} />
                       </button>
-                      <span className="font-bold text-lg text-white w-6 text-center">{guestCount}</span>
+                      <span className="font-bold text-base text-white w-5 text-center">{guestCount}</span>
                       <button onClick={() => setGuestCount(p => p + 1)}
-                        className="w-8 h-8 bg-white/5 border border-white/10 hover:bg-white/10 text-white rounded-lg flex items-center justify-center transition">
-                        <Plus size={13} />
+                        className="w-7 h-7 bg-white/5 border border-white/10 hover:bg-white/10 text-white rounded-lg flex items-center justify-center transition">
+                        <Plus size={12} />
                       </button>
                     </div>
                   </div>
@@ -249,7 +247,7 @@ function HomePage() {
               {/* Search Button */}
               <button
                 onClick={handleSearch}
-                className="flex items-center gap-2 bg-gradient-to-r from-[#c9a84c] to-[#e5c158] text-[#0B151F] px-6 py-3.5 rounded-xl font-bold tracking-wide transition shadow-lg hover:brightness-110 hover:shadow-[#c9a84c]/30 hover:shadow-xl whitespace-nowrap text-sm ml-0.5 flex-shrink-0"
+                className="flex items-center gap-2 bg-gradient-to-r from-[#c9a84c] to-[#e5c158] text-[#0B151F] px-5 py-2 rounded-xl font-bold tracking-wide transition shadow-lg hover:brightness-110 hover:shadow-[#c9a84c]/30 hover:shadow-xl whitespace-nowrap text-sm ml-0.5 flex-shrink-0"
               >
                 Find Properties
                 <ArrowRight size={15} />
@@ -320,7 +318,7 @@ function HomePage() {
 
       {/* ===================== HANDPICKED STAYS ===================== */}
       <div id="handpicked-stays">
-        <FeaturedProperties guestCount={guestCount} propertyType={propertyType} />
+        <FeaturedProperties guestCount={searchFilters.guests} propertyType={searchFilters.type} />
       </div>
 
     </AppShell>
