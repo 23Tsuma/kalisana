@@ -1,21 +1,11 @@
 import { useState, useEffect, useRef } from "react";
 import { Search, Calendar, Users, MapPin, ChevronDown, Sparkles, Star } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
-// ✅ Local image import (make sure path is correct)
 import mnazi from "@/imports/mnazi.png";
 
 const HERO_BG = mnazi;
 
-const experienceTypes = [
-  { emoji: "🌊", label: "Beachfront" },
-  { emoji: "💍", label: "Honeymoon" },
-  { emoji: "🎒", label: "Backpacker" },
-  { emoji: "👨‍👩‍👧‍👦", label: "Family" },
-  { emoji: "✨", label: "Luxury" },
-  { emoji: "🤿", label: "Adventure" },
-];
-
-// Animated counter hook
 function useCountUp(target: number, duration: number = 2000, start: boolean = true) {
   const [count, setCount] = useState(0);
 
@@ -27,7 +17,6 @@ function useCountUp(target: number, duration: number = 2000, start: boolean = tr
     const animate = (timestamp: number) => {
       if (startTime === null) startTime = timestamp;
       const progress = Math.min((timestamp - startTime) / duration, 1);
-      // Ease out cubic
       const eased = 1 - Math.pow(1 - progress, 3);
       setCount(Math.floor(eased * target));
       if (progress < 1) {
@@ -45,6 +34,7 @@ function useCountUp(target: number, duration: number = 2000, start: boolean = tr
 }
 
 export function Hero({ onSearch }: { onSearch?: (q: any) => void }) {
+  const { t } = useTranslation();
   const [checkIn, setCheckIn] = useState("");
   const [checkOut, setCheckOut] = useState("");
   const [guests, setGuests] = useState(2);
@@ -52,6 +42,15 @@ export function Hero({ onSearch }: { onSearch?: (q: any) => void }) {
   const [activeExp, setActiveExp] = useState<string | null>(null);
   const [statsVisible, setStatsVisible] = useState(false);
   const statsRef = useRef<HTMLDivElement>(null);
+
+  const experienceTypes = [
+    { emoji: "🌊", labelKey: "beachfront" },
+    { emoji: "💍", labelKey: "honeymoon" },
+    { emoji: "🎒", labelKey: "backpacker" },
+    { emoji: "👨‍👩‍👧‍👦", labelKey: "family" },
+    { emoji: "✨", labelKey: "luxury" },
+    { emoji: "🤿", labelKey: "adventure" },
+  ];
 
   const propertiesCount = useCountUp(120, 2000, statsVisible);
   const guestsCount = useCountUp(8000, 2500, statsVisible);
@@ -73,20 +72,10 @@ export function Hero({ onSearch }: { onSearch?: (q: any) => void }) {
   }, []);
 
   const handleSearch = () => {
-    onSearch?.({
-      checkIn,
-      checkOut,
-      guests,
-      type,
-      experience: activeExp,
-    });
-
-    document
-      .getElementById("properties")
-      ?.scrollIntoView({ behavior: "smooth" });
+    onSearch?.({ checkIn, checkOut, guests, type, experience: activeExp });
+    document.getElementById("properties")?.scrollIntoView({ behavior: "smooth" });
   };
 
-  // Safe fallback processing for TypeScript compiler bundle asset configurations
   const resolveHeroBg = (): string => {
     if (!HERO_BG) return "";
     if (typeof HERO_BG === "string") return HERO_BG;
@@ -105,9 +94,7 @@ export function Hero({ onSearch }: { onSearch?: (q: any) => void }) {
           alt="Diani Beach white sand and turquoise ocean"
           className="absolute inset-0 w-full h-full object-cover opacity-60 animate-ken-burns"
         />
-
         <div className="absolute inset-0 bg-gradient-to-b from-[#0d1b2a]/70 via-[#0d1b2a]/30 to-[#0d1b2a]/90" />
-        {/* Subtle gold glow at top */}
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-[#c9a84c]/10 rounded-full blur-[120px] pointer-events-none" />
       </div>
 
@@ -131,7 +118,7 @@ export function Hero({ onSearch }: { onSearch?: (q: any) => void }) {
           </span>
         </div>
 
-        {/* Fancy Brand Headline */}
+        {/* Headline */}
         <h1
           className="text-white mb-6 leading-[1.05] tracking-wide animate-fade-in-up fade-in-up-initial delay-200"
           style={{
@@ -155,27 +142,29 @@ export function Hero({ onSearch }: { onSearch?: (q: any) => void }) {
           className="text-white/75 mb-8 max-w-xl leading-relaxed font-light animate-fade-in-up fade-in-up-initial delay-300"
           style={{ fontSize: "1.1rem" }}
         >
-          Villas, hostels & cottages steps from the best beach in Kenya. Book instantly
-          or chat with us on WhatsApp.
+          {t("hero.subtitle")}
         </p>
 
         {/* Experience type pills */}
         <div className="flex flex-wrap items-center justify-center gap-2 mb-8 animate-fade-in-up fade-in-up-initial delay-400">
-          {experienceTypes.map((exp) => (
-            <button
-              key={exp.label}
-              type="button"
-              onClick={() => setActiveExp(activeExp === exp.label ? null : exp.label)}
-              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium tracking-wide transition-all duration-300 backdrop-blur-sm border ${
-                activeExp === exp.label
-                  ? "bg-[#c9a84c] text-[#0d1b2a] border-[#c9a84c] shadow-lg shadow-[#c9a84c]/30 scale-105"
-                  : "bg-white/5 text-white/70 border-white/10 hover:bg-white/10 hover:text-white hover:border-[#c9a84c]/40"
-              }`}
-            >
-              <span className="text-sm">{exp.emoji}</span>
-              {exp.label}
-            </button>
-          ))}
+          {experienceTypes.map((exp) => {
+            const label = t(`hero.${exp.labelKey}`);
+            return (
+              <button
+                key={exp.labelKey}
+                type="button"
+                onClick={() => setActiveExp(activeExp === label ? null : label)}
+                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium tracking-wide transition-all duration-300 backdrop-blur-sm border ${
+                  activeExp === label
+                    ? "bg-[#c9a84c] text-[#0d1b2a] border-[#c9a84c] shadow-lg shadow-[#c9a84c]/30 scale-105"
+                    : "bg-white/5 text-white/70 border-white/10 hover:bg-white/10 hover:text-white hover:border-[#c9a84c]/40"
+                }`}
+              >
+                <span className="text-sm">{exp.emoji}</span>
+                {label}
+              </button>
+            );
+          })}
         </div>
 
         {/* Search Bar */}
@@ -185,7 +174,7 @@ export function Hero({ onSearch }: { onSearch?: (q: any) => void }) {
           <div className="flex-1 min-w-[140px] flex items-center gap-2 px-4 py-3 border-b md:border-b-0 md:border-r border-gray-100">
             <MapPin className="w-4 h-4 text-[#c9a84c] shrink-0" />
             <div className="text-left">
-              <div className="text-[10px] text-gray-400 uppercase font-bold tracking-wider">Location</div>
+              <div className="text-[10px] text-gray-400 uppercase font-bold tracking-wider">{t("hero.location")}</div>
               <div className="text-[#0d1b2a] text-sm font-semibold whitespace-nowrap">
                 Diani Beach
               </div>
@@ -196,7 +185,7 @@ export function Hero({ onSearch }: { onSearch?: (q: any) => void }) {
           <div className="flex-1 min-w-[140px] flex items-center gap-2 px-4 py-3 border-b md:border-b-0 md:border-r border-gray-100">
             <Calendar className="w-4 h-4 text-[#c9a84c] shrink-0" />
             <div className="flex-1 text-left">
-              <div className="text-[10px] text-gray-400 uppercase font-bold tracking-wider">Check In</div>
+              <div className="text-[10px] text-gray-400 uppercase font-bold tracking-wider">{t("hero.checkIn")}</div>
               <input
                 type="date"
                 value={checkIn}
@@ -210,7 +199,7 @@ export function Hero({ onSearch }: { onSearch?: (q: any) => void }) {
           <div className="flex-1 min-w-[140px] flex items-center gap-2 px-4 py-3 border-b md:border-b-0 md:border-r border-gray-100">
             <Calendar className="w-4 h-4 text-[#c9a84c] shrink-0" />
             <div className="flex-1 text-left">
-              <div className="text-[10px] text-gray-400 uppercase font-bold tracking-wider">Check Out</div>
+              <div className="text-[10px] text-gray-400 uppercase font-bold tracking-wider">{t("hero.checkOut")}</div>
               <input
                 type="date"
                 value={checkOut}
@@ -224,7 +213,7 @@ export function Hero({ onSearch }: { onSearch?: (q: any) => void }) {
           <div className="flex items-center gap-2 px-4 py-3 min-w-[130px]">
             <Users className="w-4 h-4 text-[#c9a84c] shrink-0" />
             <div className="text-left">
-              <div className="text-[10px] text-gray-400 uppercase font-bold tracking-wider">Guests</div>
+              <div className="text-[10px] text-gray-400 uppercase font-bold tracking-wider">{t("hero.guests")}</div>
               <div className="flex items-center gap-2.5 mt-0.5">
                 <button
                   type="button"
@@ -252,41 +241,37 @@ export function Hero({ onSearch }: { onSearch?: (q: any) => void }) {
             className="w-full md:w-auto bg-gradient-to-r from-[#c9a84c] to-[#e5c158] hover:brightness-105 active:scale-95 text-[#0d1b2a] px-7 py-3.5 rounded-xl font-bold flex items-center justify-center gap-2 shadow-lg transition-all group"
           >
             <Search className="w-4 h-4 stroke-[2.5] group-hover:rotate-12 transition-transform duration-300" />
-            Search
+            {t("hero.search")}
           </button>
         </div>
 
-        {/* Trust indicators row */}
+        {/* Trust indicators */}
         <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-white/50 text-xs animate-fade-in fade-in-up-initial delay-700">
           <span className="flex items-center gap-1.5">
             <Sparkles className="w-3 h-3 text-[#c9a84c]" />
-            Instant booking
+            {t("hero.instantBooking")}
           </span>
           <span className="flex items-center gap-1.5">
             <Star className="w-3 h-3 text-[#c9a84c] fill-[#c9a84c]" />
-            Verified stays
+            {t("hero.verifiedStays")}
           </span>
           <span className="flex items-center gap-1.5">
             <span className="w-1.5 h-1.5 rounded-full bg-[#25D366]" />
-            WhatsApp support
+            {t("hero.whatsappSupport")}
           </span>
         </div>
 
-        {/* Stats with animated counters */}
+        {/* Stats */}
         <div ref={statsRef} className="mt-12 grid grid-cols-3 gap-8 sm:gap-16">
           {[
-            { n: `${propertiesCount}+`, label: "Properties" },
-            { n: "4.9★", label: "Avg Rating" },
-            { n: `${guestsCount.toLocaleString()}+`, label: "Happy Guests" },
-          ].map((s, i) => (
-            <div key={s.label} className="text-center">
+            { n: `${propertiesCount}+`, labelKey: "properties" },
+            { n: "4.9★", labelKey: "avgRating" },
+            { n: `${guestsCount.toLocaleString()}+`, labelKey: "happyGuests" },
+          ].map((s) => (
+            <div key={s.labelKey} className="text-center">
               <div
                 className="text-white mb-1"
-                style={{
-                  fontFamily: "var(--font-display)",
-                  fontSize: "2rem",
-                  fontWeight: 700,
-                }}
+                style={{ fontFamily: "var(--font-display)", fontSize: "2rem", fontWeight: 700 }}
               >
                 {s.n}
               </div>
@@ -294,7 +279,7 @@ export function Hero({ onSearch }: { onSearch?: (q: any) => void }) {
                 className="text-white/50 text-xs uppercase tracking-widest font-medium"
                 style={{ fontFamily: "var(--font-mono)" }}
               >
-                {s.label}
+                {t(`hero.${s.labelKey}`)}
               </div>
             </div>
           ))}
@@ -305,13 +290,11 @@ export function Hero({ onSearch }: { onSearch?: (q: any) => void }) {
       <button
         type="button"
         onClick={() =>
-          document.getElementById("properties")?.scrollIntoView({
-            behavior: "smooth",
-          })
+          document.getElementById("properties")?.scrollIntoView({ behavior: "smooth" })
         }
         className="absolute bottom-8 left-1/2 -translate-x-1/2 text-white/40 hover:text-white/80 flex flex-col items-center gap-1 group transition-colors"
       >
-        <span className="text-[10px] uppercase tracking-[0.2em] font-semibold">Explore</span>
+        <span className="text-[10px] uppercase tracking-[0.2em] font-semibold">{t("hero.explore")}</span>
         <ChevronDown className="w-5 h-5 animate-bounce group-hover:translate-y-0.5 transition-transform" />
       </button>
     </section>

@@ -6,6 +6,7 @@ import {
   useLocation,
   useNavigate,
 } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 import { Navbar } from "./components/Navbar";
 import { FeaturedProperties } from "./components/FeaturedProperties";
@@ -72,6 +73,7 @@ function AppShell({ children }: { children: React.ReactNode }) {
 /* ---------------- HOME PAGE ---------------- */
 function HomePage() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [currentBg, setCurrentBg] = useState(0);
   
   // Interactive UI selection state
@@ -116,11 +118,11 @@ function HomePage() {
   };
 
   const typeLabels: Record<string, string> = { 
-    all: "All Stays", 
-    villa: "Villas", 
-    cottage: "Cottages",
-    resort: "Resorts",
-    apartment: "Apartments"
+    all: t("hero.allStays"), 
+    villa: t("hero.villas"), 
+    cottage: t("hero.cottages"),
+    resort: t("hero.resorts"),
+    apartment: t("hero.apartments"),
   };
 
   return (
@@ -159,7 +161,7 @@ function HomePage() {
           <div className="inline-flex items-center gap-2 mb-7 bg-white/8 border border-white/15 backdrop-blur-md px-5 py-2 rounded-full mx-auto">
             <span className="w-1.5 h-1.5 bg-[#e5c158] rounded-full animate-pulse" />
             <span className="text-[9px] tracking-[0.35em] uppercase text-stone-300 font-medium">
-              Diani Beach, Kenya · Premier Stays
+              {t("hero.badge")}
             </span>
           </div>
 
@@ -167,19 +169,18 @@ function HomePage() {
             className="text-2xl md:text-4xl lg:text-5xl font-light tracking-wide text-white mb-6 leading-[1.1]"
             style={{ fontFamily: "'Playfair Display', serif" }}
           >
-            <span>Your Perfect</span>{" "}
+            <span>{t("hero.headline1")}</span>{" "}
             <span
               className="inline-block bg-gradient-to-r from-[#f3d980] via-[#e5c158] to-[#c9a84c] bg-clip-text text-transparent"
               style={{ fontFamily: "'Pinyon Script', cursive", fontSize: "1.25em" }}
             >
               Diani
             </span>{" "}
-            <span className="font-normal italic">Escape Awaits</span>
+            <span className="font-normal italic">{t("hero.headline2")}</span>
           </h1>
 
           <p className="text-base md:text-lg text-stone-300/90 font-light tracking-wide max-w-2xl mx-auto mb-10 leading-relaxed">
-            Handpicked villas, cottages & Apartment stays on one of Kenya's most beautiful beaches.
-            
+            {t("hero.subtitle")}
           </p>
 
           {/* ===== REALISTIC SEARCH BAR ===== */}
@@ -194,7 +195,7 @@ function HomePage() {
                 >
                   <Home size={16} className="text-[#e5c158] shrink-0" />
                   <div className="flex flex-col text-left min-w-0">
-                    <span className="text-[9px] text-stone-500 uppercase tracking-widest font-bold">Stay Type</span>
+                    <span className="text-[9px] text-stone-500 uppercase tracking-widest font-bold">{t("hero.stayType")}</span>
                     <span className="text-stone-200 font-medium text-sm truncate">{typeLabels[propertyType]}</span>
                   </div>
                   <ChevronDown size={12} className={`text-stone-500 ml-auto shrink-0 transition-transform ${showTypeDropdown ? "rotate-180" : ""}`} />
@@ -221,14 +222,14 @@ function HomePage() {
                 >
                   <Users size={16} className="text-[#e5c158] shrink-0" />
                   <div className="flex flex-col text-left min-w-0">
-                    <span className="text-[9px] text-stone-500 uppercase tracking-widest font-bold">Guests</span>
-                    <span className="text-stone-200 font-medium text-sm">{guestCount} {guestCount === 1 ? "Guest" : "Guests"}</span>
+                    <span className="text-[9px] text-stone-500 uppercase tracking-widest font-bold">{t("hero.guests")}</span>
+                    <span className="text-stone-200 font-medium text-sm">{guestCount} {guestCount === 1 ? t("hero.guest") : t("hero.guests")}</span>
                   </div>
                   <ChevronDown size={12} className={`text-stone-500 ml-auto shrink-0 transition-transform ${showGuestDropdown ? "rotate-180" : ""}`} />
                 </div>
                 {showGuestDropdown && (
                   <div className="absolute top-[102%] right-0 w-48 bg-[#111e2e] border border-white/10 rounded-xl p-3 shadow-2xl z-[9999]">
-                    <p className="text-[9px] text-stone-500 uppercase tracking-widest font-bold mb-2">Number of Guests</p>
+                    <p className="text-[9px] text-stone-500 uppercase tracking-widest font-bold mb-2">{t("hero.numberOfGuests")}</p>
                     <div className="flex items-center justify-between gap-3">
                       <button disabled={guestCount <= 1} onClick={() => setGuestCount(p => p - 1)}
                         className="w-7 h-7 bg-white/5 border border-white/10 hover:bg-white/10 text-white rounded-lg flex items-center justify-center transition disabled:opacity-30">
@@ -249,7 +250,7 @@ function HomePage() {
                 onClick={handleSearch}
                 className="flex items-center gap-2 bg-gradient-to-r from-[#c9a84c] to-[#e5c158] text-[#0B151F] px-5 py-2 rounded-xl font-bold tracking-wide transition shadow-lg hover:brightness-110 hover:shadow-[#c9a84c]/30 hover:shadow-xl whitespace-nowrap text-sm ml-0.5 flex-shrink-0"
               >
-                Find Properties
+                {t("hero.findProperties")}
                 <ArrowRight size={15} />
               </button>
             </div>
@@ -257,9 +258,15 @@ function HomePage() {
 
           {/* Quick filters */}
           <div className="flex flex-wrap justify-center gap-2 mt-5">
-            {["Beachfront", "Private Pool", "Luxury", "Family-Friendly", "Budget-Smart"].map((tag) => (
-              <button key={tag} className="px-3.5 py-1.5 bg-white/6 border border-white/10 text-stone-300 text-xs rounded-full hover:bg-white/12 hover:text-white transition backdrop-blur-md">
-                {tag}
+            {[
+              { key: "beachfront", label: t("hero.beachfront") },
+              { key: "privatePool", label: "Private Pool" },
+              { key: "luxury", label: t("hero.luxury") },
+              { key: "familyFriendly", label: t("hero.family") },
+              { key: "budgetSmart", label: "Budget-Smart" },
+            ].map((tag) => (
+              <button key={tag.key} className="px-3.5 py-1.5 bg-white/6 border border-white/10 text-stone-300 text-xs rounded-full hover:bg-white/12 hover:text-white transition backdrop-blur-md">
+                {tag.label}
               </button>
             ))}
           </div>
@@ -268,7 +275,7 @@ function HomePage() {
         {/* ===== INFINITE CIRCULAR CAROUSEL ===== */}
         <div className="relative z-10 w-full pb-8 mt-4">
           <p className="text-[10px] tracking-[0.4em] uppercase text-center text-[#e5c158]/80 mb-5 font-medium">
-            Featured Stays · Scroll to Explore
+            {t("hero.scrollToExplore")}
           </p>
 
           <div className="carousel-wrapper w-full">

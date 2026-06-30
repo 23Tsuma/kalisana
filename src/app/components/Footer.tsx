@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
 import { Mail, Phone, MapPin, Instagram, Facebook, Twitter, Youtube } from "lucide-react";
 import logoImg from "../../imports/logo.jpeg";
+import { useTranslation } from "react-i18next";
 
 const PROPERTY_IDS: Record<string, number> = {
   "Mum's Backpackers": 1,
@@ -21,6 +22,7 @@ const SOCIALS = [
 
 export function Footer() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   const handleHandpickedStays = () => {
     if (window.location.pathname !== "/") {
@@ -59,7 +61,7 @@ export function Footer() {
             </div>
 
             <p className="text-stone-500 text-xs font-light leading-relaxed max-w-xs">
-              Diani's premier travel platform. Handpicked villas, cottages & boutique stays — curated for every kind of traveller.
+              {t("footer.tagline")}
             </p>
 
             <div className="flex gap-2">
@@ -93,7 +95,7 @@ export function Footer() {
           {/* Stay Column */}
           <div className="space-y-3">
             <div className="text-[#c9a84c] font-bold text-[9px] uppercase tracking-widest border-b border-white/5 pb-2 font-mono">
-              Our Stays
+              {t("footer.ourStays")}
             </div>
             <ul className="space-y-2">
               {Object.entries(PROPERTY_IDS).map(([name, id]) => (
@@ -112,17 +114,17 @@ export function Footer() {
           {/* Explore Column */}
           <div className="space-y-3">
             <div className="text-[#c9a84c] font-bold text-[9px] uppercase tracking-widest border-b border-white/5 pb-2 font-mono">
-              Explore
+              {t("footer.explore")}
             </div>
             <ul className="space-y-2">
               {[
-                { label: "Map", to: "/map" },
-                { label: "Gallery", to: "/gallery" },
-                { label: "Nearby Attractions", to: "/nearby" },
-              ].map(({ label, to }) => (
-                <li key={label}>
+                { labelKey: "map", to: "/map" },
+                { labelKey: "gallery", to: "/gallery" },
+                { labelKey: "nearbyAttractions", to: "/nearby" },
+              ].map(({ labelKey, to }) => (
+                <li key={labelKey}>
                   <Link to={to} className="text-stone-500 hover:text-white text-xs font-light transition-all duration-200 inline-block hover:translate-x-0.5">
-                    {label}
+                    {t(`footer.${labelKey}`) || t(`nav.${labelKey}`)}
                   </Link>
                 </li>
               ))}
@@ -132,12 +134,12 @@ export function Footer() {
           {/* Company Column */}
           <div className="space-y-3">
             <div className="text-[#c9a84c] font-bold text-[9px] uppercase tracking-widest border-b border-white/5 pb-2 font-mono">
-              Company
+              {t("footer.company")}
             </div>
             <ul className="space-y-2">
               <li>
                 <Link to="/about-us" className="text-stone-500 hover:text-white text-xs font-light transition-all duration-200 inline-block hover:translate-x-0.5">
-                  About Us
+                  {t("nav.aboutUs")}
                 </Link>
               </li>
               <li>
@@ -145,12 +147,12 @@ export function Footer() {
                   onClick={handleHandpickedStays}
                   className="text-stone-500 hover:text-white text-xs font-light transition-all duration-200 inline-block hover:translate-x-0.5 text-left"
                 >
-                  Villas &amp; Cottages
+                  {t("nav.villasAndCottages")}
                 </button>
               </li>
               <li>
                 <Link to="/stay" className="text-stone-500 hover:text-white text-xs font-light transition-all duration-200 inline-block hover:translate-x-0.5">
-                  All Properties
+                  {t("footer.allProperties")}
                 </Link>
               </li>
             </ul>
@@ -161,11 +163,11 @@ export function Footer() {
       {/* Bottom bar */}
       <div className="border-t border-white/5 bg-black/30">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-stone-600 font-light">
-          <span>© 2026 Mum's Backpackers · Diani Beach, Kenya. All rights reserved.</span>
+          <span>{t("footer.copyright")}</span>
           <div className="flex gap-4">
-            <Link to="/privacy" className="hover:text-stone-400 transition-colors">Privacy</Link>
-            <Link to="/terms" className="hover:text-stone-400 transition-colors">Terms</Link>
-            <Link to="/cookies" className="hover:text-stone-400 transition-colors">Cookies</Link>
+            <Link to="/privacy" className="hover:text-stone-400 transition-colors">{t("footer.privacy")}</Link>
+            <Link to="/terms" className="hover:text-stone-400 transition-colors">{t("footer.terms")}</Link>
+            <Link to="/cookies" className="hover:text-stone-400 transition-colors">{t("footer.cookies")}</Link>
           </div>
         </div>
       </div>
