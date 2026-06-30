@@ -7,6 +7,7 @@ import {
   useNavigate,
 } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { CurrencyProvider, useCurrency } from "./context/CurrencyContext";
 
 import { Navbar } from "./components/Navbar";
 import { FeaturedProperties } from "./components/FeaturedProperties";
@@ -42,12 +43,12 @@ import carouselImg7 from "../imports/flamboyant/aerial.webp";
 import carouselImg8 from "../imports/Enzi/e1.jpg";
 
 const CAROUSEL_CARDS = [
-  { name: "Diani Pearl Resort", type: "Luxury Apartments", img: carouselImg1, price: "KES 20,000", id: 3 },
-  { name: "Bahari Dhow Villa", type: "Beachfront Luxury", img: carouselImg2, price: "KES 28,500", id: 7 },
-  { name: "Apple Mango", type: "Private Villa", img: carouselImg4, price: "KES 10,000", id: 2 },
-  { name: "Mum's Backpackers", type: "Beachside Lodge", img: carouselImg5, price: "KES 2,200", id: 1 },
-  { name: "Coral Beach Resort", type: "Coastal Cottage", img: carouselImg6, price: "KES 8,900", id: 5 },
-  { name: "Flamboyant Villa", type: "Garden Retreat", img: carouselImg7, price: "KES 22,000", id: 6 },
+  { name: "Diani Pearl Resort", type: "Luxury Apartments", img: carouselImg1, priceKes: 20000, id: 3 },
+  { name: "Bahari Dhow Villa", type: "Beachfront Luxury", img: carouselImg2, priceKes: 28500, id: 7 },
+  { name: "Apple Mango", type: "Private Villa", img: carouselImg4, priceKes: 10000, id: 2 },
+  { name: "Mum's Backpackers", type: "Beachside Lodge", img: carouselImg5, priceKes: 2200, id: 1 },
+  { name: "Coral Beach Resort", type: "Coastal Cottage", img: carouselImg6, priceKes: 8900, id: 5 },
+  { name: "Flamboyant Villa", type: "Garden Retreat", img: carouselImg7, priceKes: 22000, id: 6 },
 ];
 
 const villaImages = [v1, v2, v3, v4];
@@ -74,6 +75,7 @@ function AppShell({ children }: { children: React.ReactNode }) {
 function HomePage() {
   const navigate = useNavigate();
   const { t } = useTranslation();
+  const { formatPrice } = useCurrency();
   const [currentBg, setCurrentBg] = useState(0);
   
   // Interactive UI selection state
@@ -292,7 +294,7 @@ function HomePage() {
                   <div className="absolute bottom-0 left-0 right-0 p-4">
                     <div className="text-[9px] text-[#e5c158]/80 uppercase tracking-widest font-medium mb-0.5">{card.type}</div>
                     <h3 className="text-sm font-semibold text-white group-hover:text-[#e5c158] transition">{card.name}</h3>
-                    <p className="text-[10px] text-stone-400 mt-0.5">{card.price} / night</p>
+                    <p className="text-[10px] text-stone-400 mt-0.5">{formatPrice(card.priceKes)} / night</p>
                   </div>
                   <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition bg-[#e5c158] text-[#0B151F] text-[9px] font-bold px-2 py-1 rounded-full uppercase tracking-wider">
                     View
@@ -311,7 +313,7 @@ function HomePage() {
                   <div className="absolute bottom-0 left-0 right-0 p-4">
                     <div className="text-[9px] text-[#e5c158]/80 uppercase tracking-widest font-medium mb-0.5">{card.type}</div>
                     <h3 className="text-sm font-semibold text-white group-hover:text-[#e5c158] transition">{card.name}</h3>
-                    <p className="text-[10px] text-stone-400 mt-0.5">{card.price} / night</p>
+                    <p className="text-[10px] text-stone-400 mt-0.5">{formatPrice(card.priceKes)} / night</p>
                   </div>
                   <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition bg-[#e5c158] text-[#0B151F] text-[9px] font-bold px-2 py-1 rounded-full uppercase tracking-wider">
                     View
@@ -364,10 +366,12 @@ function AnimatedRoutes() {
 /* ---------------- ROOT APP ---------------- */
 export default function App() {
   return (
-    <BrowserRouter>
-      <AnimatedRoutes />
-      <Footer />
-      <BookingModal />
-    </BrowserRouter>
+    <CurrencyProvider>
+      <BrowserRouter>
+        <AnimatedRoutes />
+        <Footer />
+        <BookingModal />
+      </BrowserRouter>
+    </CurrencyProvider>
   );
 }

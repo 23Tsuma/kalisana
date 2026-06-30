@@ -4,6 +4,7 @@ import { Heart, MapPin, Star, Users, ChevronDown, Calendar, ArrowRight, Waves } 
 
 import { PROPERTIES, type Property } from "../data/properties";
 import { RotatingImage } from "./RotatingImage";
+import { useCurrency } from "../context/CurrencyContext";
 
 const FILTERS = ["All", "Beachfront", "Budget", "Luxury", "Family"];
 const SORT_OPTIONS = ["Price: Low to High", "Price: High to Low", "Most Reviews"];
@@ -30,6 +31,7 @@ function PropertyCard({ p, onReserve, onExplore }: { p: Property; onReserve: (p:
   const [saved, setSaved] = useState(false);
   const [imgError, setImgError] = useState(false);
   const rotatingImages = PROPERTY_ROTATING_IMAGES[p.name];
+  const { formatPrice } = useCurrency();
 
   return (
     <div className="group relative bg-white border border-emerald-100 rounded-2xl overflow-hidden hover:border-emerald-400/50 transition-all duration-400 hover:shadow-xl hover:shadow-emerald-200/60 flex flex-col shadow-sm">
@@ -106,9 +108,9 @@ function PropertyCard({ p, onReserve, onExplore }: { p: Property; onReserve: (p:
         <div className="pt-3 border-t border-emerald-50 flex items-center justify-between gap-3">
           <div>
             <div className="text-[#c9a84c] font-bold text-base tracking-tight">
-              KES {p.price.toLocaleString()}
+              {formatPrice(p.price)}
             </div>
-            <div className="text-[10px] text-stone-400">≈ ${p.priceUSD} / night</div>
+            <div className="text-[10px] text-stone-400">/ night</div>
           </div>
 
           <div className="flex items-center gap-2">

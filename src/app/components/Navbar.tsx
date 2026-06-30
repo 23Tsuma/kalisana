@@ -5,6 +5,7 @@ import logoImg from "../../imports/logo.jpeg";
 import { PROPERTIES } from "../data/properties";
 import { useTranslation } from "react-i18next";
 import i18n from "../../i18n";
+import { useCurrency, CURRENCIES, type CurrencyCode } from "../context/CurrencyContext";
 
 function whatsappBookingUrl(text: string) {
   return `https://wa.me/254792850349?text=${encodeURIComponent(text)}`;
@@ -28,9 +29,12 @@ const LANGUAGES = [
 export function Navbar() {
   const navigate = useNavigate();
   const { t } = useTranslation();
+  const { currency, setCurrencyCode } = useCurrency();
 
   const [lang, setLang] = useState<string>(i18n.language || "en");
   const [langOpen, setLangOpen] = useState(false);
+  const [currencyOpen, setCurrencyOpen] = useState(false);
+  const [mobileCurrencyOpen, setMobileCurrencyOpen] = useState(false);
 
   const location = useLocation();
 
@@ -41,6 +45,7 @@ export function Navbar() {
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const langRef = useRef<HTMLDivElement>(null);
+  const currencyRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 30);
@@ -57,6 +62,9 @@ export function Navbar() {
     const handleClickOutside = (e: MouseEvent) => {
       if (langRef.current && !langRef.current.contains(e.target as Node)) {
         setLangOpen(false);
+      }
+      if (currencyRef.current && !currencyRef.current.contains(e.target as Node)) {
+        setCurrencyOpen(false);
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
